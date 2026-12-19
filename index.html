@@ -1,0 +1,2994 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>达尔文别看</title>
+  <meta name="description" content="你负责画腿，它负责想办法。看 24 只怪家伙学走路，再叫朋友只加一笔，看谁跑得远。" />
+  <meta property="og:title" content="达尔文别看" />
+  <meta property="og:description" content="我造了个物种。只许加一笔，你能让它跑得更远吗？" />
+  <style>
+* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #20232a;
+  --blue: #3657e9;
+  --sun: #ffda4c;
+  --white: #fffef9;
+  --stone: #686b70;
+  --edge: 2px solid var(--ink);
+}
+body {
+  background-color: #f6f4eb;
+  background-image:
+    repeating-linear-gradient(0deg, #72766c07 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(90deg, #72766c07 0 1px, transparent 1px 32px);
+  color: var(--ink);
+  font-family: 'PingFang SC', 'Microsoft Yahei', system-ui, sans-serif;
+  margin: 0;
+}
+button {
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  color: inherit;
+  border: none;
+  background: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 12px;
+  transition:
+    transform 0.13s,
+    background 0.13s;
+}
+button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+button:focus-visible {
+  outline: 3px solid #7b93fa;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  button:not(:disabled):hover {
+    background-color: #e6eafb;
+  }
+  button.raised:not(:disabled):hover {
+    transform: translate(-1px, -2px);
+    box-shadow: 4px 5px var(--ink);
+  }
+}
+button.raised:not(:disabled):active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 1px var(--ink);
+}
+.raised {
+  border: var(--edge);
+  box-shadow: 3px 3px var(--ink);
+}
+[hidden] {
+  display: none !important;
+}
+svg {
+  display: block;
+  flex-shrink: 0;
+  stroke-width: 2;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  width: 20px;
+  height: 20px;
+}
+main {
+  max-width: 1240px;
+  width: 92%;
+  margin: auto;
+  padding: clamp(18px, 4vh, 56px) 0 20px;
+}
+header,
+.row,
+nav,
+.controls,
+.combo {
+  display: flex;
+  align-items: center;
+}
+header,
+.row {
+  justify-content: space-between;
+}
+header {
+  position: relative;
+  margin-bottom: clamp(18px, 3.5vh, 38px);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 27px;
+  font-weight: 950;
+  letter-spacing: -1px;
+}
+.brand > svg {
+  width: 58px;
+  height: 50px;
+  transform: rotate(-6deg);
+}
+nav {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 18px;
+  font-weight: 700;
+  color: #858581;
+  font-size: 15px;
+  white-space: nowrap;
+}
+nav span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+nav i {
+  font:
+    800 15px/26px ui-rounded,
+    system-ui;
+  text-align: center;
+  border-radius: 50%;
+  background: #e5e3d9;
+  width: 27px;
+  height: 27px;
+}
+nav > .on {
+  color: var(--ink);
+}
+nav > .on i {
+  background: var(--sun);
+  border: 1.7px solid;
+  line-height: 23px;
+}
+#help {
+  font-size: 15px;
+  min-height: 40px;
+  padding: 0 10px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 304px;
+  gap: 25px;
+  align-items: stretch;
+}
+.panel,
+.board {
+  border: 2.4px solid var(--ink);
+  border-radius: 21px;
+  box-shadow: 4px 5px var(--ink);
+  background: var(--white);
+}
+.board {
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(536px, 71vh, 740px);
+  isolation: isolate;
+  background: #fffefb radial-gradient(#dce1ea 1.25px, transparent 1.35px) center/22px 22px;
+}
+#paper {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.race #paper {
+  cursor: default;
+  touch-action: pan-y;
+}
+.tools {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  right: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.tools > * {
+  pointer-events: auto;
+}
+.combo,
+#joints {
+  border: 1.6px solid var(--ink);
+  padding: 3px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 1px 2px var(--ink);
+}
+.combo button {
+  width: 38px;
+  height: 34px;
+  border-radius: 8px;
+}
+.combo b {
+  width: 1px;
+  background: #ddd;
+  height: 19px;
+  margin: 0 4px;
+}
+#joints {
+  gap: 9px;
+  font-size: 13px;
+  padding: 9px 11px;
+}
+#joints i {
+  display: block;
+  position: relative;
+  width: 30px;
+  height: 18px;
+  border-radius: 30px;
+  background: #ccc;
+}
+#joints i:after {
+  position: absolute;
+  content: '';
+  width: 12px;
+  height: 12px;
+  top: 3px;
+  left: 3px;
+  background: white;
+  border-radius: 50%;
+}
+#joints[aria-pressed='true'] i {
+  background: var(--blue);
+}
+#joints[aria-pressed='true'] i:after {
+  left: 15px;
+}
+#boardFoot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+#clean {
+  background: var(--sun);
+  font-size: 16px;
+  padding: 12px 22px;
+  pointer-events: auto;
+  transform: rotate(-1.5deg);
+}
+#tip {
+  color: #555968;
+  background: #fffefada;
+  padding: 5px 12px;
+  font-size: 14px;
+  text-align: center;
+  border-radius: 20px;
+}
+#toast {
+  position: absolute;
+  bottom: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #20232af0;
+  color: white;
+  border-radius: 13px;
+  padding: 10px 18px;
+  font-size: 14px;
+  pointer-events: none;
+  max-width: 90%;
+  width: max-content;
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 23px 21px 24px;
+  gap: 22px;
+}
+h2,
+h3,
+p,
+h1 {
+  margin: 0;
+}
+h2 {
+  font-size: 21px;
+  letter-spacing: -0.5px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+h3 {
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+#pens {
+  display: grid;
+  gap: 9px;
+  margin-top: 16px;
+}
+.pen {
+  width: 100%;
+  text-align: left;
+  gap: 14px;
+  background: #fffefa;
+  border: 1.5px solid #d8d7cf;
+  padding: 12px;
+  justify-content: start;
+  min-height: 70px;
+}
+.pen.selected {
+  border: 2px solid var(--blue);
+  background: #edf1ff;
+  color: #2a48c8;
+  padding: 11.5px;
+  box-shadow: 1px 1px var(--blue);
+}
+.pen svg {
+  width: 40px;
+  height: 40px;
+  color: var(--ink);
+}
+.pen strong {
+  font-size: 16px;
+  display: block;
+}
+small {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.55;
+  font-weight: 450;
+  color: var(--stone);
+  margin-top: 3px;
+}
+#presets {
+  display: flex;
+  gap: 10px;
+}
+#presets button {
+  flex: 1;
+  min-width: 0;
+  padding: 1px;
+  border: 1.5px solid #d8d7cf;
+  background: #f9f8f2;
+}
+#presets button:hover,
+#presets .active {
+  background: #fff7ce;
+  border: 1.8px solid var(--ink);
+}
+#presets canvas {
+  width: 100%;
+  height: 71px;
+}
+.primary {
+  width: 100%;
+  color: white;
+  background: var(--blue);
+  height: 58px;
+  font-size: 19px;
+  gap: 12px;
+  border-radius: 14px;
+}
+.primary:not(:disabled):hover {
+  background: #2548de;
+}
+.primary svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 2.4;
+}
+footer {
+  font-size: 13px;
+  margin-top: 21px;
+  color: #676961;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+}
+footer svg {
+  width: 17px;
+  height: 17px;
+}
+#hud {
+  position: absolute;
+  top: 5%;
+  left: 5%;
+  right: 5%;
+  pointer-events: none;
+}
+#round {
+  font-weight: 850;
+  font-size: clamp(23px, 2.2vw, 36px);
+}
+#pos {
+  font:
+    800 21px ui-monospace,
+    monospace;
+}
+.controls {
+  position: absolute;
+  bottom: 4%;
+  left: 4%;
+  right: 4%;
+  gap: 10px;
+}
+.controls button,
+.secondary {
+  background: white;
+  height: 42px;
+  border: 1.7px solid;
+  box-shadow: 1px 2px var(--ink);
+  font-size: 14px;
+  padding: 0 13px;
+}
+#speed {
+  min-width: 55px;
+}
+#ghost {
+  margin-left: auto;
+}
+#ghost.active {
+  background: #e7ecff;
+  color: var(--blue);
+}
+#evoPanel {
+  gap: 14px;
+}
+#evoPanel > div {
+  min-width: 0;
+}
+#chart {
+  min-width: 0;
+}
+#evoPanel p {
+  color: #646770;
+  font-size: 13px;
+  line-height: 1.8;
+}
+#high {
+  font-weight: 900;
+  font-size: 43px;
+  letter-spacing: -2px;
+  color: var(--blue);
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+#high small {
+  display: inline;
+  font-size: 18px;
+  letter-spacing: 0;
+  color: inherit;
+  font-weight: 700;
+}
+#diff {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 5px 0 0;
+}
+#chart {
+  display: block;
+  width: 100%;
+  height: 108px;
+}
+#track {
+  height: 6px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #191d281f;
+  margin-top: 10px;
+}
+#elapsed {
+  background: var(--blue);
+  height: 100%;
+  width: 0;
+}
+#back {
+  width: 100%;
+  height: 46px;
+}
+#more {
+  margin-bottom: 14px;
+  height: 48px;
+  font-size: 16px;
+}
+#replay {
+  font-size: 13px;
+  color: var(--blue);
+  padding: 6px;
+}
+#live {
+  border-radius: 30px;
+  background: var(--sun);
+  display: inline-block;
+  padding: 3px 10px;
+  font-weight: 700;
+  font-size: 13px;
+  margin-top: 8px;
+}
+dialog {
+  border: var(--edge);
+  border-radius: 22px;
+  background: var(--white);
+  width: min(420px, 90%);
+  padding: 26px;
+  color: inherit;
+  box-shadow: 5px 6px var(--ink);
+}
+dialog::backdrop {
+  background: #19203759;
+}
+dialog p {
+  line-height: 1.8;
+  font-size: 15px;
+  margin: 16px 0;
+}
+dialog strong {
+  color: var(--blue);
+}
+@media (max-width: 950px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 258px;
+    gap: 16px;
+  }
+  .panel {
+    padding: 18px 15px;
+  }
+  .pen {
+    gap: 9px;
+  }
+  .pen svg {
+    width: 34px;
+  }
+  nav {
+    gap: 10px;
+    font-size: 14px;
+  }
+  .brand {
+    font-size: 21px;
+    gap: 5px;
+  }
+  .brand > svg {
+    width: 46px;
+  }
+  .controls {
+    gap: 6px;
+  }
+  .controls button {
+    padding: 0 9px;
+  }
+}
+@media (max-width: 760px) {
+  main {
+    width: 94%;
+    padding: 10px 0 18px;
+  }
+  header {
+    margin-bottom: 12px;
+  }
+  nav {
+    display: none;
+  }
+  #help {
+    font-size: 13px;
+  }
+  .brand > svg {
+    height: 40px;
+  }
+  .layout {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  .panel,
+  .board {
+    box-shadow: 2px 3px var(--ink);
+    border-width: 2px;
+    border-radius: 16px;
+  }
+  .board {
+    height: clamp(325px, 49svh, 490px);
+    min-height: 0;
+  }
+  .tools {
+    left: 11px;
+    right: 11px;
+    top: 10px;
+  }
+  .combo button {
+    width: 32px;
+    height: 28px;
+  }
+  #joints {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  .combo svg {
+    width: 17px;
+  }
+  #clean {
+    font-size: 14px;
+    padding: 9px 17px;
+  }
+  #tip {
+    font-size: 13px;
+  }
+  .panel {
+    gap: 14px;
+    padding: 14px;
+  }
+  .panel h2,
+  #editPanel h3 {
+    display: none;
+  }
+  #pens {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    margin: 0;
+  }
+  .pen,
+  .pen.selected {
+    min-height: 48px;
+    padding: 4px;
+    gap: 5px;
+    justify-content: center;
+  }
+  .pen small {
+    display: none;
+  }
+  .pen strong {
+    font-size: 14px;
+  }
+  .pen svg {
+    width: 28px;
+    height: 30px;
+  }
+  #presets canvas {
+    height: 53px;
+  }
+  #presets {
+    gap: 7px;
+  }
+  .primary {
+    height: 49px;
+    font-size: 17px;
+  }
+  footer {
+    font-size: 11px;
+    margin: 15px 10px 0;
+  }
+  .controls button {
+    height: 35px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .controls svg {
+    width: 15px;
+  }
+  #evoPanel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    align-items: center;
+    gap: 11px;
+  }
+  #evoPanel > div:nth-last-child(-n + 2) {
+    grid-column: span 2;
+  }
+  #evoPanel > div:first-child {
+    grid-column: span 2;
+  }
+  #evoPanel h3 {
+    margin: 0;
+    font-size: 13px;
+  }
+  #evoPanel p {
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  #high {
+    font-size: 32px;
+  }
+  #diff {
+    font-size: 11px;
+  }
+  #chart {
+    height: 72px;
+  }
+  #evoPanel .actions {
+    display: flex;
+    gap: 10px;
+  }
+  #more {
+    margin: 0;
+    height: 46px;
+  }
+}
+#view {
+  margin-left: auto;
+  color: #2649cc;
+}
+#ghost {
+  margin-left: 0;
+}
+#hud {
+  top: 2.8%;
+  left: 3.5%;
+  right: 3.5%;
+}
+#round {
+  font-size: clamp(20px, 2vw, 28px);
+}
+#track {
+  margin-top: 6px;
+  height: 5px;
+}
+#pos {
+  font-family: inherit;
+  font-size: 17px;
+}
+#live {
+  font-size: 13px;
+  line-height: 1.35;
+  margin-top: 6px;
+}
+@media (max-width: 760px) {
+  .board.race {
+    height: clamp(425px, 58svh, 600px);
+  }
+  #pos {
+    font-size: 14px;
+  }
+  #live {
+    font-size: 12px;
+  }
+  #hud {
+    top: 2%;
+  }
+  .controls {
+    left: 3%;
+    right: 3%;
+    bottom: 3%;
+    gap: 5px;
+  }
+  .controls button {
+    padding: 0 8px;
+    white-space: nowrap;
+  }
+  #speed {
+    min-width: 38px;
+  }
+}
+@media (max-width: 390px) {
+  #ghost svg {
+    display: none;
+  }
+  .controls button {
+    padding: 0 6px;
+  }
+}
+#stages {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-weight: 700;
+  color: #77786f;
+}
+#stages span {
+  font: 700 14px/28px system-ui;
+  text-align: center;
+  width: 39px;
+  border-radius: 11px;
+  background: #eae9e1;
+  color: var(--ink);
+}
+#stages[data-current='0'] span:nth-child(1),
+#stages[data-current='1'] span:nth-child(2),
+#stages[data-current='2'] span:nth-child(3),
+#stages[data-current='3'] span:nth-child(4) {
+  color: white;
+  background: var(--blue);
+}
+@media (max-width: 1060px) {
+  #stages {
+    display: none;
+  }
+}
+
+#importRace,
+#exitRelay,
+#restoreSaved {
+  font-size: 13px;
+  color: var(--blue);
+  padding: 8px 4px;
+}
+#importRace {
+  margin-left: auto;
+}
+#relayNote,
+#saved {
+  border: 1.5px solid var(--ink);
+  background: #fff7cf;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+#relayNote {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#saved {
+  margin: 0;
+}
+#duel {
+  width: 100%;
+  margin: 2px 0 7px;
+}
+#exports,
+#playback {
+  display: flex;
+  gap: 8px;
+}
+#exports {
+  margin-top: 10px;
+}
+#exports button {
+  flex: 1;
+  padding: 0 4px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+#playback {
+  position: absolute;
+  bottom: 4%;
+  left: 4%;
+  right: 4%;
+  justify-content: center;
+}
+#playback button,
+#invite {
+  background: var(--sun);
+}
+#again {
+  background: white !important;
+}
+#shareBox {
+  max-height: 94svh;
+  padding: 20px;
+}
+#shareBox p {
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 10px 0;
+}
+#code {
+  width: 100%;
+  resize: vertical;
+  font-size: 16px;
+  padding: 8px;
+  border-radius: 8px;
+}
+#preview {
+  width: 100%;
+  object-fit: contain;
+  max-height: 56svh;
+  display: block;
+}
+#shareBox .primary {
+  margin-top: 12px;
+  font-size: 16px;
+  height: 46px;
+}
+#download {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-decoration: none;
+}
+#closeShare {
+  width: 34px;
+  height: 34px;
+  background: #edece5;
+}
+@media (max-width: 1050px) {
+  nav {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  #relayNote {
+    margin-bottom: 12px;
+  }
+  #evoPanel .actions button {
+    font-size: 14px;
+    padding: 0 5px;
+  }
+  #evoPanel p#info {
+    font-size: 12px;
+  }
+  .board.race {
+    height: clamp(392px, 53svh, 550px);
+  }
+  #exports button {
+    height: 38px;
+  }
+}
+@media (max-width: 380px) {
+  .brand {
+    font-size: 17px;
+  }
+  .brand > svg {
+    width: 32px;
+  }
+  #help,
+  #importRace {
+    padding: 0 3px;
+    font-size: 12px;
+  }
+  #help svg {
+    display: none;
+  }
+  .controls button {
+    padding: 0 4px;
+    font-size: 11px;
+  }
+  #playback button {
+    padding: 0 8px;
+  }
+}
+  </style>
+  <main>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 64 54" style="stroke-width: 3">
+          <path d="M16 31l-6 14h6m15-13-1 16 6-1m9-16 8 12h6" />
+          <path fill="#ffda4c" d="M5 28Q4 13 19 12Q38-5 53 12Q65 25 54 33Q44 39 17 36Q6 36 5 28Z" />
+          <ellipse fill="white" cx="34" cy="19" rx="5" ry="7" stroke-width="2" />
+          <ellipse fill="white" cx="46" cy="18" rx="5" ry="7" stroke-width="2" />
+          <path d="M36 19v2m12-3v2m-11 8q4 4 8-1" />
+        </svg>
+        达尔文别看
+      </div>
+      <nav>
+        <span class="on"><i>1</i>造个物种</span
+        ><svg viewBox="0 0 24 24"><path d="M1 12h21m-6-5 6 5-6 5" /></svg><span><i>2</i>进化赛场</span>
+      </nav>
+      <button id="importRace">输入挑战码</button><button id="help">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 3h.01" /></svg
+        >怎么玩
+      </button>
+    </header>
+    <div class="layout">
+      <section class="board" id="board">
+        <canvas id="paper" aria-label="生物绘画与进化赛场"></canvas>
+        <div id="drawButtons">
+          <div class="tools">
+            <div class="combo">
+              <button id="undo" title="撤销 (⌘ Z)" aria-label="撤销">
+                <svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M4 10h10q7 0 7 6v3" /></svg>
+              </button>
+              <button id="redo" title="重做" aria-label="重做">
+                <svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m5-6H10q-7 0-7 6v3" /></svg></button
+              ><b></b>
+              <button id="trash" title="清空画布" aria-label="清空画布">
+                <svg viewBox="0 0 24 24"><path d="M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3M10 10v7m4-7v7" /></svg>
+              </button>
+            </div>
+            <button id="joints" aria-pressed="true"><i></i>显示关节</button>
+          </div>
+          <div id="boardFoot">
+            <button id="clean" class="raised">
+              <svg viewBox="0 0 24 24"><path d="M3 21l1-6L17 2l5 5-13 13ZM14 5l5 5M4 15l5 5" /></svg
+              >自己造一只</button
+            ><span id="tip" hidden></span>
+          </div>
+        </div>
+        <div id="runButtons" hidden>
+          <div id="hud">
+            <div class="row">
+              <div id="round"></div>
+              <div id="pos"></div>
+            </div>
+            <div id="track"><div id="elapsed"></div></div>
+            <div id="live">各就各位，腿也到位！</div>
+          </div>
+          <div id="playback" hidden>
+            <button id="again" class="secondary">重播对决</button>
+            <button id="resume" class="secondary">继续进化 →</button>
+          </div>
+          <div class="controls">
+            <button id="pause"></button><button id="speed" title="播放速度">1×</button>
+            <div id="stages" aria-hidden="true">
+              <span>24</span>›<span>16</span>›<span>10</span>›<span>5</span>
+            </div>
+            <button id="view">看冠军</button
+            ><button id="ghost" aria-pressed="false">
+              <svg viewBox="0 0 24 24"><path d="M4 21V10a8 8 0 0 1 16 0v11l-4-3-4 3-4-3Zm5-11v2m6-2v2" /></svg
+              >对比第一代
+            </button>
+          </div>
+        </div>
+        <div id="toast" hidden role="status"></div>
+      </section>
+      <aside class="panel" id="editPanel">
+        <div>
+          <h2>物种组装台</h2>
+          <div id="relayNote" hidden>
+             <strong id="relayTitle"></strong><button id="exitRelay">退出挑战</button>
+          </div>
+          <div id="pens">
+            <button class="pen">
+              <svg viewBox="0 0 44 44" stroke-width="2.6">
+                <path fill="#ffda4c" d="M4 24Q2 12 17 9Q32 3 39 19Q45 35 26 36Q5 39 4 24Z" />
+                <path d="M23 17v4m8-4v4m-9 5q4 5 8 0" /></svg
+              ><span><strong>身体</strong><small>画一圈，松手自动闭合</small></span>
+            </button>
+            <button class="pen">
+              <svg viewBox="0 0 44 44">
+                <path d="M12 9l16 14-12 14" stroke-width="5" />
+                <circle cx="12" cy="9" r="6" fill="#739bff" />
+                <circle cx="28" cy="23" r="6" fill="#739bff" />
+                <circle cx="16" cy="37" r="4" fill="white" /></svg
+              ><span><strong>肢体</strong><small>从身体或肢体末端往外画</small></span>
+            </button>
+            <button class="pen">
+              <svg viewBox="0 0 44 44">
+                <path fill="#ff9277" d="M26 9l6-6 9 8-7 6" />
+                <path fill="#ffb6ac" d="M10 25 27 8l9 8-17 18-13 4Z" />
+                <path d="M10 25l9 9M8 33l4 3M22 39q9-6 16-2" /></svg
+              ><span><strong>涂鸦</strong><small>加点颜值，不加速度</small></span>
+            </button>
+          </div>
+        </div>
+        <div>
+          <h3>先拿这几只做实验</h3>
+          <div id="presets">
+            <button title="三脚豆" aria-label="三脚豆"><canvas></canvas></button
+            ><button title="双脚蛋" aria-label="双脚蛋"><canvas></canvas></button
+            ><button title="多脚虫" aria-label="多脚虫"><canvas></canvas></button>
+          </div>
+        </div>
+        <div id="saved" hidden>
+          <div class="row"><b id="savedScore"></b><button id="restoreSaved">取回画稿</button></div>
+          <button id="duel" class="secondary">和上一版对跑</button>
+        </div>
+        <button id="go" class="primary raised">
+          <span id="goLabel">开始进化</span><svg viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8" /></svg>
+        </button>
+      </aside>
+      <aside class="panel" id="evoPanel" hidden>
+        <div>
+          <h2>进化观察笔记</h2>
+          <p id="count"></p>
+        </div>
+        <div>
+          <h3>历代最远</h3>
+          <div id="high"></div>
+          <div id="diff"></div>
+        </div>
+        <div>
+          <div class="row">
+            <h3 style="margin: 0">每代最佳</h3>
+            <button id="replay">回看第一代</button>
+          </div>
+          <canvas id="chart"></canvas>
+        </div>
+        <div>
+          <p id="info"></p>
+          <div id="exports" hidden>
+            <button class="secondary" id="card">保存成绩图</button>
+            <button class="secondary" id="invite">只许加一笔 ↗</button>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="primary raised" id="more" hidden>再练 20 代</button
+          ><button class="secondary" id="back">←　回画板改一笔</button>
+        </div>
+      </aside>
+    </div>
+    <footer>
+      <svg viewBox="0 0 24 24"><path d="M9 17Q9 15 6 12a7 7 0 1 1 12 0q-3 3-3 5ZM10 21h4" /></svg
+      ><span id="footnote">你负责画腿，它负责想办法。</span>
+    </footer>
+  </main>
+  <dialog id="shareBox">
+    <div class="row"><h2 id="shareTitle"></h2><button id="closeShare" aria-label="关闭">✕</button></div>
+    <p id="shareHint"></p>
+    <textarea id="code" rows="3" aria-label="挑战链接或挑战码" spellcheck="false"></textarea>
+    <img id="preview" alt="达尔文别看 · 物种成绩单" hidden />
+    <button id="shareAction" class="primary raised"></button>
+    <a id="download" class="primary raised" download="达尔文别看-成绩单.png" hidden>下载 PNG 图片</a>
+  </dialog>
+  <dialog id="guide">
+    <h2>趁达尔文没看，开造！</h2>
+    <p>
+      <strong>1　先捏个身体</strong
+      ><br />点「自己造一只」，画个圈，松手自动闭合。像土豆？没关系，土豆也配有梦想。重画身体会替换整只生物。
+    </p>
+    <p>
+      <strong>2　给它安几条腿</strong
+      ><br />从身体往外画一笔，蓝点就是关节。从腿尖再接一笔，就有了膝盖。想让它摔得有表情？用涂鸦笔画张脸。
+    </p>
+    <p>
+      <strong>3　看它们各显神通</strong><br />点「开始进化」，24 只同款生物各试一种走法。5 秒内淘汰三轮，留下 5 只传授绝活。往右走、蹦、滚都算。点「看冠军」放大观察。
+    </p>
+    <p><strong>4　只许加一笔</strong><br />跑完一代就能分享。好友只能接一节肢体或添一笔涂鸦，撤销后可重画。两版条件相同，比谁跑得远。画条腿可能赢，画条眉毛只能赢在气势上。</p>
+    <button class="primary raised" id="ok">懂了，开造！</button>
+  </dialog>
+  <script>
+    'use strict';
+// The drawing is measured in paper units. In the arena the longest dimension
+// is 2.25 m. A segment is a rigid body even when its ink is curved.
+const TAU = Math.PI * 2,
+  clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const point = (x, y) => ({ x, y });
+function bounds(a) {
+  const xs = a.map((p) => p.x),
+    ys = a.map((p) => p.y);
+  return { l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), b: Math.max(...ys) };
+}
+function resample(points, step) {
+  let out = [points[0]],
+    left = step;
+  for (let i = 1; i < points.length; i++) {
+    let a = points[i - 1],
+      b = points[i],
+      d = dist(a, b);
+    while (d >= left && d > 0) {
+      const t = left / d;
+      a = point(a.x + t * (b.x - a.x), a.y + t * (b.y - a.y));
+      out.push(a);
+      d -= left;
+      left = step;
+    }
+    left -= d;
+  }
+  let last = points[points.length - 1];
+  if (dist(out[out.length - 1], last) > step * 0.3) out.push(last);
+  else out[out.length - 1] = last;
+  return out;
+}
+function skeleton(model) {
+  const lines = [model.body, ...model.legs.map((s) => s.p)],
+    box = bounds(lines.flat());
+  const u = 2.25 / Math.max(box.r - box.l, box.b - box.t);
+  const parts = lines.map((line, i) => {
+    let pts = i ? line : line.concat(line[0]),
+      len = pts.slice(1).reduce((s, p, k) => s + dist(p, pts[k]), 0);
+    const nodes = resample(pts, Math.max(i ? 10 : 12, len / (i ? 16 : 55)));
+    let cx = 0,
+      cy = 0;
+    for (let p of nodes) {
+      cx += p.x / nodes.length;
+      cy += p.y / nodes.length;
+    }
+    let area = 0;
+    if (!i) {
+      let x = 0,
+        y = 0;
+      for (let j = 1; j < pts.length; j++) {
+        let a = pts[j - 1],
+          b = pts[j],
+          c = a.x * b.y - b.x * a.y;
+        area += c;
+        x += (a.x + b.x) * c;
+        y += (a.y + b.y) * c;
+      }
+      if (
+        Math.abs(area) > 200 &&
+        Math.abs(x / (3 * area) - cx) < (box.r - box.l) * 0.45 &&
+        Math.abs(y / (3 * area) - cy) < (box.b - box.t) * 0.45
+      ) {
+        cx = x / (3 * area);
+        cy = y / (3 * area);
+      }
+    }
+    let samples = nodes.map((p) => point((p.x - cx) * u, (p.y - cy) * u));
+    let m = i ? clamp(0.235 * len * u, 0.075, 0.55) : clamp(Math.abs(area) * 0.5 * u * u * 0.86, 0.45, 3);
+    let inertia =
+      m *
+      Math.max(
+        0.009,
+        (samples.reduce((s, p) => s + p.x * p.x + p.y * p.y, 0) / samples.length) * (i ? 0.95 : 0.62),
+      );
+    return { cx, cy, m, inertia, samples, r: i ? Math.max(0.039, 5 * u) : 3 * u };
+  });
+  const joints = model.legs.map((leg, i) => {
+    const a = parts[leg.parent],
+      b = parts[i + 1],
+      p = leg.p[0];
+    return {
+      parent: leg.parent,
+      ax: (p.x - a.cx) * u,
+      ay: (p.y - a.cy) * u,
+      bx: (p.x - b.cx) * u,
+      by: (p.y - b.cy) * u,
+    };
+  });
+  let M = parts.reduce((s, p) => s + p.m, 0),
+    origin = parts.reduce((s, p) => s + p.cx * p.m, 0) / M;
+  let floor = Math.max(...parts.map((p) => p.cy * u + Math.max(...p.samples.map((q) => q.y)) + p.r));
+  for (let p of parts) {
+    p.x = (p.cx - origin) * u;
+    p.y = p.cy * u - floor - 0.023;
+  }
+  return { u, parts, joints, M };
+}
+// 2-D sequential impulse solver. Only gravity and contacts can change
+// the total linear momentum. Motors apply equal and opposite torques.
+const HZ = 84,
+  SECONDS = 5,
+  STEPS = HZ * SECONDS,
+  N = 24;
+function simulate(rig, gene, record = false) {
+  const dt = 1 / HZ,
+    frames = [],
+    B = rig.parts.map((p) => ({
+      ...p,
+      im: 1 / p.m,
+      ii: 1 / p.inertia,
+      vx: 0,
+      vy: 0,
+      w: 0,
+      a: 0,
+      c: 1,
+      s: 0,
+    }));
+  const J = rig.joints.map((j, i) => ({ ...j, A: B[j.parent], B: B[i + 1] }));
+  const contacts = Array.from({ length: 2 * B.length }, () => ({}));
+  let nc = 0;
+  function com() {
+    let x = 0;
+    for (let b of B) x += b.x * b.m;
+    return x / rig.M;
+  }
+  function save() {
+    let f = [com()];
+    for (let b of B) f.push(b.x, b.y, b.a);
+    frames.push(f);
+  }
+  function contact(b, x, y, depth) {
+    const p = contacts[nc++];
+    p.b = b;
+    p.x = x;
+    p.y = y + b.r;
+    p.n = 0;
+    p.f = 0;
+    p.k = 1 / (b.im + x * x * b.ii);
+    p.h = 1 / (b.im + p.y * p.y * b.ii);
+    p.bias = depth > 0 ? Math.min(2.4, 0.21 * HZ * Math.max(0, depth - 0.002)) : depth * HZ;
+  }
+  if (record) save();
+  for (let k = 0; k < STEPS; k++) {
+    nc = 0;
+    for (const b of B) {
+      b.vy += 9.81 * dt;
+      b.w *= 0.998;
+      let down = -Infinity,
+        x = 0;
+      for (const p of b.samples) {
+        const y = b.s * p.x + b.c * p.y;
+        if (y > down) {
+          down = y;
+          x = b.c * p.x - b.s * p.y;
+        }
+      }
+      if (b.y + down + b.r > -0.035) {
+        contact(b, x, down, b.y + down + b.r);
+        let sep = 0,
+          x2 = 0,
+          y2 = 0;
+        for (const p of b.samples) {
+          let y = b.s * p.x + b.c * p.y,
+            xx = b.c * p.x - b.s * p.y;
+          if (y > down - 0.012 && Math.abs(xx - x) > sep) {
+            sep = Math.abs(xx - x);
+            x2 = xx;
+            y2 = y;
+          }
+        }
+        if (sep > 0.045) contact(b, x2, y2, b.y + y2 + b.r);
+      }
+    }
+    for (let i = 0; i < J.length; i++) {
+      const j = J[i],
+        a = j.A,
+        b = j.B;
+      const x = (j.x = a.c * j.ax - a.s * j.ay),
+        y = (j.y = a.s * j.ax + a.c * j.ay);
+      const r = (j.r = b.c * j.bx - b.s * j.by),
+        t = (j.t = b.s * j.bx + b.c * j.by);
+      const xx = a.im + b.im + y * y * a.ii + t * t * b.ii,
+        yy = a.im + b.im + x * x * a.ii + r * r * b.ii,
+        xy = -x * y * a.ii - r * t * b.ii;
+      const det = 1 / (xx * yy - xy * xy);
+      j.m = yy * det;
+      j.n = -xy * det;
+      j.o = xx * det;
+      j.dx = (b.x + r - a.x - x) * (0.24 * HZ);
+      j.dy = (b.y + t - a.y - y) * (0.24 * HZ);
+      const l = 1 + i * 4,
+        phase = k * dt * TAU * gene[0] + gene[l + 2];
+      const target = gene[l] + gene[l + 1] * Math.sin(phase) + gene[l + 3] * Math.sin(2 * phase);
+      const delta = b.a - a.a;
+      j.speed = clamp((clamp(target, -1.4, 1.4) - delta) * 16, -10, 10);
+      j.cap = dt * clamp((rig.M * 3.8) / Math.sqrt(J.length), 1.45, 7);
+      j.motor = 0;
+      j.invm = 1 / (a.ii + b.ii);
+    }
+    for (let iter = 0; iter < 8; iter++) {
+      for (let i = 0; i < J.length; i++) {
+        const j = J[i],
+          a = j.A,
+          b = j.B;
+        const v = clamp(j.motor + (j.speed + a.w - b.w) * j.invm, -j.cap, j.cap);
+        const torque = v - j.motor;
+        j.motor = v;
+        a.w -= torque * a.ii;
+        b.w += torque * b.ii;
+        const dx = a.vx - a.w * j.y - b.vx + b.w * j.t - j.dx,
+          dy = a.vy + a.w * j.x - b.vy - b.w * j.r - j.dy;
+        const fx = j.m * dx + j.n * dy,
+          fy = j.n * dx + j.o * dy;
+        a.vx -= fx * a.im;
+        a.vy -= fy * a.im;
+        a.w -= (j.x * fy - j.y * fx) * a.ii;
+        b.vx += fx * b.im;
+        b.vy += fy * b.im;
+        b.w += (j.r * fy - j.t * fx) * b.ii;
+      }
+      for (let i = 0; i < nc; i++) {
+        const p = contacts[i],
+          b = p.b;
+        const n = Math.max(0, p.n + (b.vy + p.x * b.w + p.bias) * p.k),
+          d = n - p.n;
+        p.n = n;
+        b.vy -= d * b.im;
+        b.w -= p.x * d * b.ii;
+        const f = clamp(p.f - (b.vx - p.y * b.w) * p.h, -n * 0.94, n * 0.94),
+          df = f - p.f;
+        p.f = f;
+        b.vx += df * b.im;
+        b.w -= p.y * df * b.ii;
+      }
+    }
+    for (const b of B) {
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.a += b.w * dt;
+      b.c = Math.cos(b.a);
+      b.s = Math.sin(b.a);
+      if (!Number.isFinite(b.x + b.y + b.a) || Math.abs(b.x) > 70 || Math.abs(b.y) > 20)
+        return { score: -Infinity };
+    }
+    if (record && k % 3 === 2) save();
+  }
+  return { gene, score: com(), frames };
+}
+
+function population(n, elite, rand = Math.random) {
+  const gen = [];
+  function fresh() {
+    let g = [0.55 + rand() * 1.12];
+    for (let j = 0; j < n; j++)
+      g.push((rand() - 0.5) * 0.72, 0.25 + 0.85 * rand(), rand() * TAU, (rand() - 0.5) * 0.48);
+    return g;
+  }
+  const lo = [-0.85, 0.03, -1e4, -0.45],
+    hi = [0.85, 1.38, 1e4, 0.45],
+    dev = [0.48, 0.49, 1.65, 0.25];
+  for (let i = 0; i < N; i++) {
+    if (!elite.length || i >= N - 2) {
+      gen.push(fresh());
+      continue;
+    }
+    if (i < 2) {
+      gen.push(elite[i].gene.slice());
+      continue;
+    }
+    const choose = () => elite[Math.floor(rand() ** 2 * elite.length)].gene;
+    const p = i < 9 ? elite[0].gene : choose(),
+      q = choose(),
+      factor = 0.08 + rand() ** 2 * 0.97;
+    const g = [clamp(p[0] + (rand() - 0.5) * factor * 1.1, 0.35, 2.3)];
+    for (let j = 0; j < n; j++) {
+      const parent = rand() < 0.18 ? q : p;
+      for (let h = 0; h < 4; h++) {
+        const change = rand() < 0.64 ? (rand() + rand() - 1) * factor * dev[h] : 0;
+        g.push(clamp(parent[j * 4 + h + 1] + change, lo[h], hi[h]));
+      }
+    }
+    gen.push(g);
+  }
+  return gen;
+}
+
+function sample(frames, t) {
+  let idx = clamp(t / SECONDS, 0, 1) * (frames.length - 1),
+    i = Math.floor(idx),
+    f = frames[i],
+    z = frames[i + 1] || f;
+  return f.map((v, j) => v + (z[j] - v) * (idx - i));
+}
+// Qualification depends only on the distance already covered at the checkpoint.
+// Playback briefly freezes there so a runner can be followed to its new lane.
+const CUTS = [
+    { at: 1.8, keep: 16 },
+    { at: 3.1, keep: 10 },
+    { at: 4.25, keep: 5 },
+  ],
+  BREAK = 0.69;
+const FINISH = SECONDS + CUTS.length * BREAK,
+  ROUND_TIME = FINISH + 1.45;
+function qualify(field) {
+  let active = field.slice(),
+    stages = [active];
+  for (const cut of CUTS) {
+    const d = new Map(active.map((a) => [a, sample(a.frames, cut.at)[0]]));
+    active = active
+      .slice()
+      .sort((a, b) => d.get(b) - d.get(a) || a.id - b.id)
+      .slice(0, cut.keep);
+    stages.push(active);
+  }
+  const finalists = active.slice().sort((a, b) => b.score - a.score || a.id - b.id);
+  return { stages, finalists, win: finalists[0] };
+}
+function phase(time) {
+  let t = time;
+  for (let i = 0; i < CUTS.length; i++) {
+    if (t < CUTS[i].at) return { stage: i, t, cut: 0 };
+    if (t < CUTS[i].at + BREAK) return { stage: i, t: CUTS[i].at, cut: (t - CUTS[i].at) / BREAK };
+    t -= BREAK;
+  }
+  return { stage: 3, t: Math.min(t, SECONDS), cut: 0 };
+}
+
+function curve(str, n = 6) {
+  let a = str.split(' ').map((pair) => {
+      let [x, y] = pair.split(',').map(Number);
+      return { x, y };
+    }),
+    p = [];
+  for (let i = 0; i < a.length - 1; i++) {
+    let A = a[i - 1] || a[i],
+      B = a[i],
+      C = a[i + 1],
+      D = a[i + 2] || C;
+    for (let j = 0; j < n; j++) {
+      let t = j / n,
+        f = (k) =>
+          B[k] +
+          0.5 *
+            t *
+            (C[k] -
+              A[k] +
+              t * (2 * A[k] - 5 * B[k] + 4 * C[k] - D[k] + t * (3 * B[k] - A[k] - 3 * C[k] + D[k])));
+      p.push(point(f('x'), f('y')));
+    }
+  }
+  return p.concat(a[a.length - 1]);
+}
+function preset(idx) {
+  const data = [
+    [
+      '269,245 264,215 273,185 303,162 342,157 376,137 417,132 458,143 493,175 513,209 519,250 505,280 476,291 409,295 347,292 300,282 279,267 269,245',
+      [
+        '307,284 294,322 277,357 298,362',
+        '389,294 381,337 381,371 404,370',
+        '474,291 493,326 510,355 531,352',
+      ],
+      [421, 215, 1],
+    ],
+    [
+      '315,219 328,175 363,142 406,136 450,153 470,188 474,232 457,270 422,293 371,291 334,267 315,219',
+      ['341,274 321,322 321,371 346,371', '439,284 455,319 467,371 494,371'],
+      [403, 209, 0.85],
+    ],
+    [
+      '221,251 235,221 279,204 325,201 376,177 423,174 461,193 519,198 552,211 567,244 546,273 492,282 402,287 301,283 250,275 221,251',
+      [
+        '254,276 207,299 186,353',
+        '319,284 291,315 287,360',
+        '389,287 391,323 397,362',
+        '467,284 498,311 511,360',
+        '538,275 577,305 605,355',
+      ],
+      [481, 236, 0.7],
+    ],
+  ][idx];
+  return {
+    body: curve(data[0]),
+    legs: data[1].map((s) => ({ p: curve(s), parent: 0 })),
+    ink: [],
+    face: data[2],
+    index: idx,
+  };
+}
+
+// Restart the random stream for each generation, even when the rigs consume
+// different numbers of random draws. Neither playback speed nor order matters.
+function randomFor(seed, generation) {
+  let state = (seed + Math.imul(generation, 0x9e3779b9)) >>> 0;
+  return () => {
+    state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+}
+function entrant(drawing) {
+  return { drawing, rig: skeleton(drawing), elite: [], best: null };
+}
+function heat(player, seed, generation) {
+  const { rig, elite } = player;
+  const genes = population(rig.joints.length, elite, randomFor(seed, generation));
+  const field = genes.map((g, i) => ({ ...simulate(rig, g, true), id: i + 1 }));
+  if (field.some((v) => !Number.isFinite(v.score))) return null;
+  const batch = qualify(field);
+  player.elite = batch.finalists;
+  return batch;
+}
+function finishHeat(player, winner, generation) {
+  const record = player.best && winner.score > player.best.score;
+  if (!player.best || record) player.best = winner;
+  // Only announce gains the player can actually see on the scoreboard.
+  const highlight = record && !player.highlighted && scoreDelta(player.first.score, winner.score) > 0;
+  if (generation === 1) player.first = winner;
+  if (highlight) player.highlighted = true;
+  return !!highlight;
+}
+function oneStroke(base, drawing) {
+  // The editor appends immutable strokes. No replacement or deletion counts.
+  const plusLeg = drawing.legs.length === base.legs.length + 1 && base.ink === drawing.ink;
+  const plusInk = drawing.ink.length === base.ink.length + 1 && base.legs === drawing.legs;
+  return (
+    base.body === drawing.body &&
+    (plusLeg || plusInk) &&
+    base.legs.every((leg, i) => leg === drawing.legs[i]) &&
+    base.ink.every((line, i) => line === drawing.ink[i])
+  );
+}
+
+// Use the same whole paper coordinates for local simulation and link replay.
+function raceDrawing(m) {
+  const line = (ps) => ps.map((p) => point(Math.round(p.x), Math.round(p.y)));
+  return {
+    ...m,
+    body: line(m.body),
+    legs: m.legs.map((l) => ({ parent: l.parent, p: line(l.p) })),
+    ink: m.ink.map(line),
+  };
+}
+// The format stores the number of completed generations as a 16-bit integer.
+const MAX_GOAL = 0xffff;
+function snapshot(r) {
+  if (!r.scores.length) return null;
+  return { model: r.player.drawing, score: r.player.best.score, seed: r.seed, goal: r.scores.length };
+}
+function readSnapshot(data) {
+  const { code, score } = JSON.parse(data);
+  check(Number.isFinite(score));
+  return { ...decodeMatch(code), score };
+}
+function scoreDelta(a, b) {
+  // Subtract the two visible distances, not the unrounded simulation scores.
+  return Math.round((Number(b.toFixed(2)) - Number(a.toFixed(2))) * 100) / 100;
+}
+
+function check(ok) {
+  if (!ok) throw new Error('挑战数据不完整或超出范围');
+}
+function validateMatch({ model: m, seed, goal }) {
+  check(Number.isInteger(seed) && seed >= 0 && seed <= 0xffffffff);
+  check(Number.isInteger(goal) && goal >= 1 && goal <= MAX_GOAL);
+  check(m.index == null || [0, 1, 2].includes(m.index));
+  check(Array.isArray(m.legs) && m.legs.length > 0 && m.legs.length <= 10);
+  check(Array.isArray(m.ink) && m.ink.length <= 255);
+  let left = 12000;
+  function line(ps, min) {
+    check(Array.isArray(ps) && ps.length >= min && (left -= ps.length) >= 0);
+    for (const p of ps)
+      check(Number.isFinite(p.x) && Number.isFinite(p.y) && Math.abs(p.x) <= 4096 && Math.abs(p.y) <= 4096);
+  }
+  line(m.body, 3);
+  const b = bounds(m.body);
+  check(Math.min(b.r - b.l, b.b - b.t) >= 10);
+  m.legs.forEach(({ p, parent }, i) => {
+    check(Number.isInteger(parent) && parent >= 0 && parent <= i);
+    line(p, 2);
+    check(dist(p[0], p.at(-1)) >= 10);
+  });
+  m.ink.forEach((ps) => line(ps, 1));
+}
+// One byte per short step, 0xff followed by an absolute point for long jumps.
+// The URL fragment stays in the browser. Version the rules along with the data.
+const PREFIX = '#race1=';
+function encodeMatch(match) {
+  validateMatch(match);
+  const { seed, goal } = match,
+    m = raceDrawing(match.model);
+  const bytes = [];
+  const word = (n) => bytes.push((n >>> 8) & 255, n & 255);
+  word(seed >>> 16);
+  word(seed);
+  word(goal);
+  bytes.push(m.index ?? 255, m.legs.length, m.ink.length);
+  function line(ps) {
+    word(ps.length);
+    let x = 0,
+      y = 0;
+    for (const p of ps) {
+      const dx = p.x - x + 7,
+        dy = p.y - y + 7;
+      if (dx >= 0 && dx < 15 && dy >= 0 && dy < 15) bytes.push(dx * 16 + dy);
+      else {
+        bytes.push(255);
+        word(p.x + 4096);
+        word(p.y + 4096);
+      }
+      x = p.x;
+      y = p.y;
+    }
+  }
+  line(m.body);
+  for (const leg of m.legs) {
+    bytes.push(leg.parent);
+    line(leg.p);
+  }
+  m.ink.forEach(line);
+  const raw = bytes.map((b) => String.fromCharCode(b)).join('');
+  return PREFIX + btoa(raw).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+}
+function decodeMatch(code) {
+  check(code.startsWith(PREFIX) && code.length <= 84000);
+  const raw = atob(code.slice(PREFIX.length).replaceAll('-', '+').replaceAll('_', '/'));
+  let i = 0;
+  function byte() {
+    check(i < raw.length);
+    return raw.charCodeAt(i++);
+  }
+  const word = () => byte() * 256 + byte();
+  const seed = word() * 65536 + word(),
+    goal = word(),
+    idx = byte(),
+    legs = byte(),
+    inkCount = byte();
+  check(legs <= 10);
+  function line() {
+    const n = word();
+    check(n <= 12000 && n <= raw.length - i);
+    let x = 0,
+      y = 0;
+    return Array.from({ length: n }, () => {
+      const v = byte();
+      if (v === 255) {
+        x = word() - 4096;
+        y = word() - 4096;
+      } else {
+        x += (v >> 4) - 7;
+        y += (v & 15) - 7;
+      }
+      return point(x, y);
+    });
+  }
+  const model = {
+    body: line(),
+    legs: Array.from({ length: legs }, () => ({ parent: byte(), p: line() })),
+    ink: Array.from({ length: inkCount }, line),
+    edited: true,
+  };
+  if (idx !== 255) {
+    check(idx <= 2);
+    model.index = idx;
+    model.face = preset(idx).face;
+  }
+  const result = { model, seed, goal };
+  check(i === raw.length);
+  validateMatch(result);
+  return result;
+}
+
+const $ = (id) => document.getElementById(id),
+  all = (s) => Array.from(document.querySelectorAll(s));
+const ink = '#212329',
+  blue = '#3657e9',
+  sun = '#ffda4c',
+  paper = $('paper'),
+  c = paper.getContext('2d');
+let W,
+  H,
+  sc,
+  model = preset(0),
+  pen = 1,
+  showDots = true,
+  undo = [],
+  redo = [],
+  stroke = null,
+  hover = null,
+  run = null,
+  timer;
+let saved = null,
+  challenge = null;
+const saveKey = 'doodle-race:best-v1';
+function readSaved() {
+  try {
+    const data = localStorage.getItem(saveKey);
+    return data ? readSnapshot(data) : null;
+  } catch {
+    return null;
+  }
+}
+function saveMatch(r) {
+  if (challenge || !r.scores.length) return;
+  saved = snapshot(r);
+  try {
+    localStorage.setItem(saveKey, JSON.stringify({ code: encodeMatch(saved), score: saved.score }));
+  } catch {
+    notice('浏览器未能存档，本次打开期间仍可对跑');
+  }
+}
+function loadBoard() {
+  saved = readSaved();
+  challenge = null;
+  let invalid = false;
+  if (location.hash.startsWith('#race')) {
+    try {
+      challenge = decodeMatch(location.hash);
+    } catch {
+      invalid = true;
+    }
+  }
+  model = challenge?.model ?? saved?.model ?? preset(0);
+  pen = !challenge && model.legs.length >= 10 ? 2 : 1;
+  undo = [];
+  redo = [];
+  stroke = null;
+  hover = null;
+  resize();
+  sync();
+  if (invalid) notice('挑战码不完整，请重新复制');
+}
+function fit(canvas) {
+  const w = canvas.clientWidth,
+    h = canvas.clientHeight,
+    d = Math.min(2, window.devicePixelRatio || 1);
+  if (canvas.width !== Math.round(w * d) || canvas.height !== Math.round(h * d)) {
+    canvas.width = Math.round(w * d);
+    canvas.height = Math.round(h * d);
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+  ctx.lineCap = ctx.lineJoin = 'round';
+  return ctx;
+}
+function path(g, ps, color, width, fill = null) {
+  if (!ps.length) return;
+  g.beginPath();
+  g.moveTo(ps[0].x, ps[0].y);
+  for (let i = 1; i < ps.length; i++) g.lineTo(ps[i].x, ps[i].y);
+  if (fill) {
+    g.closePath();
+    g.fillStyle = fill;
+    g.fill();
+  }
+  if (ps.length === 1) g.lineTo(ps[0].x + 0.1, ps[0].y);
+  g.strokeStyle = color;
+  g.lineWidth = width;
+  g.stroke();
+}
+function oval(g, x, y, rx, ry, fill, border = null, width = 2, angle = 0) {
+  g.beginPath();
+  g.ellipse(x, y, rx, ry, angle, 0, TAU);
+  g.fillStyle = fill;
+  g.fill();
+  if (border) {
+    g.strokeStyle = border;
+    g.lineWidth = width;
+    g.stroke();
+  }
+}
+function face(g, [x, y, s], m) {
+  g.save();
+  g.translate(x, y);
+  g.scale(s, s);
+  for (let dx of [-22, 15]) {
+    const h = dx < 0 ? 24 : 22;
+    oval(g, dx, -6, 17, h, '#fffef9', ink, 4.2, 0.1);
+    oval(g, dx + 6, -4, 6.5, 10, ink);
+    oval(g, dx + 8, -8, 2, 2, 'white');
+  }
+  oval(g, -48, 15, 10, 5, '#ff9565');
+  oval(g, 41, 12, 9, 5, '#ff9565');
+  if (m.index === 0) path(g, curve('-17,21 -10,26 -1,26 8,20'), ink, 4.6);
+  else if (m.index === 1) oval(g, 0, 23, 6, 8, ink);
+  else path(g, curve('-15,22 -6,23 7,21 15,17'), ink, 4.5);
+  g.restore();
+}
+function renderMonster(g, m, show, rig = null, f = null, mini = false) {
+  function pos(i) {
+    g.save();
+    if (!rig) return;
+    const p = rig.parts[i],
+      k = i * 3 + 1;
+    g.translate(f[k], f[k + 1]);
+    g.rotate(f[k + 2]);
+    g.scale(rig.u, rig.u);
+    g.translate(-p.cx, -p.cy);
+  }
+  m.legs.forEach((leg, i) => {
+    pos(i + 1);
+    path(g, leg.p, ink, mini ? 15 : 9);
+    g.restore();
+  });
+  pos(0);
+  path(g, m.body, ink, mini ? 11 : 6, sun);
+  if (m.face) face(g, m.face, m);
+  for (const a of m.ink) path(g, a, ink, 5.8);
+  g.restore();
+  if (show)
+    m.legs.forEach((leg, i) => {
+      pos(i + 1);
+      let p = leg.p[0];
+      oval(g, p.x, p.y, 10, 10, 'white', ink, 2.8);
+      oval(g, p.x, p.y, 5.8, 5.8, blue);
+      g.restore();
+    });
+}
+function resize() {
+  fit(paper);
+  W = paper.clientWidth;
+  H = paper.clientHeight;
+  sc = Math.min(W / (W < 580 ? 570 : 743), H / 493);
+  // A landscape drawing may reach past the edge of a phone in portrait.
+  if (!run && model.body.length) {
+    const b = bounds([model.body, ...model.legs.map((l) => l.p), ...model.ink].flat());
+    sc = Math.min(
+      sc,
+      (W / 2 - 10) / Math.max(1, 400 - b.l, b.r - 400),
+      (H / 2 - 55) / Math.max(1, 250 - b.t, b.b - 250),
+    );
+  }
+  all('#presets canvas').forEach((el, i) => {
+    let g = fit(el),
+      w = el.clientWidth,
+      h = el.clientHeight,
+      z = Math.min(w / (i === 2 ? 476 : 353), h / 306);
+    g.clearRect(0, 0, w, h);
+    g.save();
+    g.translate(w / 2, h / 2);
+    g.scale(z, z);
+    g.translate(-395, -252);
+    renderMonster(g, preset(i), false, null, null, true);
+    g.restore();
+  });
+  if (!run) draw();
+  else {
+    chart();
+    arena();
+  }
+}
+const empty = () => ({ body: [], legs: [], ink: [] });
+function choose(i) {
+  if (!model.body.length && i !== 0) {
+    notice('先画个身体，腿才有地方安家');
+    return;
+  }
+  if (challenge && i === 0) return;
+  pen = i;
+  hover = null;
+  sync();
+}
+function sync() {
+  all('.pen').forEach((b, i) => {
+    b.classList.toggle('selected', pen === i);
+    b.setAttribute('aria-pressed', pen === i);
+  });
+  all('#presets button').forEach((b, i) => b.classList.toggle('active', model.index === i && !model.edited));
+  $('undo').disabled = !undo.length;
+  $('redo').disabled = !redo.length;
+  $('trash').disabled = !model.body.length;
+  $('clean').hidden = model.index == null || model.edited || pen !== 1;
+  $('tip').hidden = !$('clean').hidden;
+  $('tip').textContent = [
+    model.body.length ? '重新画身体会替换整只生物' : '先画个身体，松手自动闭合',
+    model.legs.length
+      ? '已接上 ' + model.legs.length + ' 节肢体 · 从末端再画一笔就有膝盖'
+      : '新物种诞生！从身体边缘往外画条腿',
+    '画张脸吧，摔跤也得有表情',
+  ][pen];
+  $('relayNote').hidden = !challenge;
+  $('saved').hidden = !!challenge || !saved;
+  $('goLabel').textContent = challenge ? '开始挑战' : '开始进化';
+  $('go').disabled = !model.legs.length || (!!challenge && !oneStroke(challenge.model, model));
+  $('presets').parentElement.hidden = !!challenge;
+  all('.pen')[0].disabled = !!challenge;
+  if (challenge) {
+    $('clean').hidden = $('trash').hidden = true;
+    $('tip').hidden = false;
+    $('relayTitle').textContent = '只许加一笔 · ' + challenge.goal + ' 代';
+    $('tip').textContent = undo.length
+      ? '一笔用完！不服可以撤销重画'
+      : pen === 1
+        ? '从身体或腿尖接一笔，救救它的步伐'
+        : '这一笔只管好看，不管跑得快';
+  } else {
+    $('trash').hidden = false;
+    if (saved) {
+      $('savedScore').textContent = '上一版 · ' + saved.goal + ' 代 · ' + saved.score.toFixed(2) + ' 米';
+      $('duel').disabled = !model.legs.length;
+      $('duel').textContent = '和上一版对跑 · ' + saved.goal + ' 代';
+    }
+  }
+  $('footnote').textContent = challenge
+    ? '只许加一笔。是画龙点睛，还是画蛇添足？'
+    : model.index != null && !model.edited
+      ? '进化论从未如此荒谬。你负责画腿，它负责想办法。'
+      : model.legs.length >= 5
+        ? '腿多是好事。前提是它们商量好了往哪儿走。'
+        : '你负责画腿，它负责想办法。';
+  $('joints').setAttribute('aria-pressed', showDots);
+  draw();
+}
+function commit(m, p) {
+  if (challenge && !oneStroke(challenge.model, m)) return;
+  undo.push({ model, pen });
+  if (undo.length > 65) undo.shift();
+  redo = [];
+  model = m;
+  pen = p;
+  hover = null;
+  sync();
+}
+function restore(a, b) {
+  if (run || stroke || !a.length) return;
+  b.push({ model, pen });
+  ({ model, pen } = a.pop());
+  hover = null;
+  sync();
+}
+function notice(msg) {
+  $('toast').hidden = false;
+  $('toast').textContent = msg;
+  clearTimeout(timer);
+  timer = setTimeout(() => ($('toast').hidden = true), 2300);
+}
+function arrow(s, v) {
+  let line = curve(s),
+    p = line[line.length - 1];
+  c.setLineDash([6, 7]);
+  path(c, line, blue, 2.6);
+  c.setLineDash([]);
+  path(
+    c,
+    v.map(([x, y]) => point(p.x + x, p.y + y)),
+    blue,
+    3,
+  );
+}
+function draw() {
+  if (run) return;
+  c.clearRect(0, 0, W, H);
+  c.save();
+  c.translate(W / 2, H / 2);
+  c.scale(sc, sc);
+  c.translate(-400, -250);
+  if (!stroke || pen !== 0) renderMonster(c, model, showDots);
+  if (!stroke && !$('clean').hidden && model.index === 0 && showDots) {
+    c.save();
+    c.font = 'bold 18px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+    c.fillStyle = blue;
+    c.translate(213, 151);
+    c.rotate(-0.13);
+    c.fillText('身体', 0, 0);
+    c.restore();
+    arrow('210,165 212,187 226,204 248,210', [
+      [-9, -9],
+      [0, 0],
+      [-11, 6],
+    ]);
+    c.save();
+    c.font = 'bold 18px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+    c.fillStyle = blue;
+    c.translate(563, 289);
+    c.rotate(0.1);
+    c.fillText('关节', 0, 0);
+    c.restore();
+    arrow('572,303 548,317 522,316 492,301', [
+      [5, 12],
+      [0, 0],
+      [14, -1],
+    ]);
+    path(c, [point(512, 153), point(525, 132)], ink, 4);
+    path(c, [point(525, 164), point(548, 153)], ink, 4);
+  }
+  if (!model.body.length && !stroke) {
+    c.save();
+    c.setLineDash([9, 10]);
+    c.beginPath();
+    c.ellipse(400, 239, 120, 81, -0.1, 0, TAU);
+    c.lineWidth = 3;
+    c.strokeStyle = '#acb8dc';
+    c.stroke();
+    c.restore();
+    c.fillStyle = '#7883a4';
+    c.font = 'bold 20px sans-serif';
+    c.textAlign = 'center';
+    c.fillText('画个圈，造个物种', 400, 247);
+  }
+  if (stroke) {
+    path(c, stroke.p, ink, pen === 1 ? 9 : 6, pen === 0 && stroke.p.length > 2 ? '#ffda4c99' : null);
+  }
+  if (pen === 1 && hover) oval(c, hover.p.x, hover.p.y, 11, 11, blue, 'white', 3);
+  c.restore();
+}
+function snap(p) {
+  let best = clamp(32 / sc, 28, 70),
+    near = null,
+    inside = false;
+  const test = (q, parent) => {
+    let d = dist(p, q);
+    if (d < best) {
+      near = { p: q, parent };
+      best = d;
+    }
+  };
+  const a = model.body;
+  for (let i = 0; i < a.length; i++) {
+    let b = a[i],
+      z = a[(i + 1) % a.length],
+      x = z.x - b.x,
+      y = z.y - b.y;
+    if (b.y > p.y !== z.y > p.y && p.x < b.x + ((p.y - b.y) * x) / y) inside = !inside;
+    let t = clamp(((p.x - b.x) * x + (p.y - b.y) * y) / (x * x + y * y || 1), 0, 1);
+    test(point(b.x + x * t, b.y + y * t), 0);
+  }
+  model.legs.forEach(({ p: line }, i) => test(line[line.length - 1], i + 1));
+  return near || (inside ? { p, parent: 0 } : null);
+}
+function coord(e) {
+  let r = paper.getBoundingClientRect();
+  return point(
+    (clamp(e.clientX - r.left, 5, W - 5) - W / 2) / sc + 400,
+    (clamp(e.clientY - r.top, 5, H - 5) - H / 2) / sc + 250,
+  );
+}
+paper.onpointerdown = (e) => {
+  if (run || stroke || e.button !== 0) return;
+  if (challenge && undo.length) return notice('只能加一笔，先撤销再重画');
+  e.preventDefault();
+  paper.setPointerCapture(e.pointerId);
+  let p = coord(e);
+  hover = pen === 1 ? snap(p) : null;
+  stroke = { id: e.pointerId, p: [hover ? hover.p : p], root: hover };
+  $('toast').hidden = true;
+  draw();
+};
+paper.onpointermove = (e) => {
+  if (run) return;
+  const p = coord(e);
+  if (!stroke) {
+    if (pen === 1) {
+      hover = snap(p);
+      draw();
+    }
+    return;
+  }
+  if (e.pointerId !== stroke.id) return;
+  if (dist(stroke.p.at(-1), p) > 1.4) {
+    stroke.p.push(p);
+    draw();
+  }
+};
+paper.onpointerleave = () => {
+  if (!stroke && !run) {
+    hover = null;
+    draw();
+  }
+};
+paper.onpointercancel = () => {
+  stroke = null;
+  hover = null;
+  draw();
+};
+paper.onpointerup = (e) => {
+  if (!stroke || stroke.id !== e.pointerId || run) return;
+  let { p, root } = stroke;
+  stroke = null;
+  hover = null;
+  if (p.length > 1) p.push(coord(e));
+  const b = bounds(p),
+    span = Math.max(b.r - b.l, b.b - b.t);
+  function warn(s) {
+    notice(s);
+    draw();
+  }
+  if (pen === 0) {
+    if (Math.min(b.r - b.l, b.b - b.t) < 26 || span < 50 || p.length < 4)
+      return warn('个头太小啦，画个大点的圈');
+    let area = 0;
+    p.forEach((q, i) => {
+      let t = p[(i + 1) % p.length];
+      area += q.x * t.y - t.x * q.y;
+    });
+    if (Math.abs(area) < 1300) return warn('身子打结了，重新画个不交叉的圈');
+    commit({ ...empty(), body: resample(p, 3) }, 1);
+    return;
+  }
+  if (pen === 2) {
+    commit({ ...model, ink: model.ink.concat([p]), edited: true }, 2);
+    return;
+  }
+  if (!challenge && model.legs.length >= 10) return warn('10 节肢体已满，让它自己协调一下吧');
+  if (!root) {
+    root = snap(p.at(-1));
+    if (root) p.reverse();
+  }
+  if (!root) return warn('腿掉了！从身体边缘或腿尖重新接');
+  p[0] = root.p;
+  if (dist(p[0], p.at(-1)) < 19) return warn('这截太短了，画长点才能动');
+  commit({ ...model, legs: model.legs.concat({ p: resample(p, 3), parent: root.parent }), edited: true }, 1);
+};
+$('undo').onclick = () => restore(undo, redo);
+$('redo').onclick = () => restore(redo, undo);
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !run && !$('shareBox').open) {
+    e.preventDefault();
+    if (e.shiftKey) restore(redo, undo);
+    else restore(undo, redo);
+  }
+});
+$('trash').onclick = $('clean').onclick = () => commit(empty(), 0);
+$('joints').onclick = () => {
+  showDots = !showDots;
+  sync();
+};
+all('.pen').forEach((b, i) => (b.onclick = () => choose(i)));
+all('#presets button').forEach((b, i) => (b.onclick = () => commit(preset(i), 1)));
+$('help').onclick = () => $('guide').showModal();
+$('ok').onclick = () => $('guide').close();
+
+$('exitRelay').onclick = () => {
+  location.hash = '';
+};
+$('restoreSaved').onclick = () => commit(saved.model, 1);
+
+function label(g, text, x, y, size, color = ink, align = 'left') {
+  g.fillStyle = color;
+  g.textAlign = align;
+  g.font = 'bold ' + size + 'px "PingFang SC",system-ui,sans-serif';
+  g.fillText(text, x, y);
+}
+function tile(g, x, y, w, h, fill) {
+  g.beginPath();
+  g.roundRect(x, y, w, h, 13);
+  g.fillStyle = fill;
+  g.fill();
+  g.strokeStyle = ink;
+  g.lineWidth = 1.6;
+  g.stroke();
+}
+
+// A common scale keeps a lead visible even if the two drawings differ in size.
+function raceRows(g, rows, top, bottom, width, time) {
+  const h = (bottom - top) / rows.length,
+    inset = width * 0.035,
+    w = width - 2 * inset;
+  const poses = rows.map((row) => sample(row.runner.frames, time));
+  const hi = Math.max(1, ...poses.map((p) => p[0])),
+    lo = Math.min(0, ...poses.map((p) => p[0]));
+  const zoom = Math.min(h * 0.275, w / (hi - lo + 3.5));
+  const start = width / 2 - ((hi + lo) * zoom) / 2;
+  const font = Math.round(clamp(h * 0.13, 12, 20));
+  rows.forEach(({ name, player, fill, runner, out }, i) => {
+    const f = poses[i],
+      y = top + i * h,
+      ground = y + h - 19;
+    g.save();
+    tile(g, inset, y, w, h - 8, fill);
+    g.clip();
+    g.fillStyle = '#ffffff80';
+    g.fillRect(inset, ground, w, 15);
+    path(g, [point(inset, ground), point(width - inset, ground)], ink, 1.5);
+    g.setLineDash([4, 4]);
+    path(g, [point(start, ground), point(start, y + font + 15)], '#23263044', 1.5);
+    g.setLineDash([]);
+    path(g, [point(start, ground + 4), point(start + f[0] * zoom, ground + 4)], out ? '#e4664b' : blue, 4);
+    g.save();
+    g.translate(start, ground);
+    g.scale(zoom, zoom);
+    renderMonster(g, player.drawing, false, player.rig, f);
+    g.restore();
+    label(g, name, inset + 12, y + font + 7, font, out ? '#a33222' : ink);
+    label(
+      g,
+      (time >= SECONDS ? runner.score : f[0]).toFixed(2) + ' 米',
+      width - inset - 12,
+      y + font + 7,
+      font,
+      out ? '#a33222' : blue,
+      'right',
+    );
+    g.restore();
+  });
+}
+function mobileField(order, next, p, ended) {
+  const cutoff = next.length === order.length ? order.length : CUTS[p.stage].keep;
+  const showCut = cutoff < order.length;
+  const chosen = showCut ? [0, cutoff - 1, cutoff] : [0, 1, 2];
+  const names = showCut
+    ? [p.cut ? '领跑' : '领先', p.cut ? '压线晋级' : '晋级线', p.cut ? '出局 ×' : '线外']
+    : [ended ? '冠军' : '领先', '第 2 名', '第 3 名'];
+  raceRows(
+    c,
+    chosen.map((k, i) => ({
+      name: names[i] + '   ' + pad(order[k].b.id) + ' 号',
+      player: run.player,
+      runner: order[k].b,
+      out: showCut && i === 2,
+      fill: i === 0 ? '#fff1a8' : i === 2 && showCut ? '#ffe0d5' : '#def1dc',
+    })),
+    H * 0.188,
+    H * 0.857,
+    W,
+    p.t,
+  );
+}
+function resultRows(r, record = false) {
+  const opponent = record ? null : r.opponent;
+  return [
+    {
+      player: opponent || r.player,
+      runner: opponent ? opponent.best : r.player.first,
+      name: opponent ? (challenge ? '好友原版' : '上一版') : '第 1 代',
+      fill: '#e3efff',
+    },
+    {
+      player: r.player,
+      runner: r.player.best,
+      name: opponent ? (challenge ? '我的一笔' : '修改版') : '冠军 · 第 ' + r.bestGen + ' 代',
+      fill: '#fff1a8',
+    },
+  ];
+}
+function verdict(rows, duel) {
+  const diff = scoreDelta(rows[0].runner.score, rows[1].runner.score);
+  if (!duel && !diff) return '第一代守擂 · ' + rows[0].runner.score.toFixed(2) + ' 米';
+  if (!diff) return '两边跑得一样远！';
+  return (
+    (duel ? (diff > 0 ? '新画稿领先 ' : '原画稿领先 ') : '比第一代多走 ') + Math.abs(diff).toFixed(2) + ' 米'
+  );
+}
+// Use the same rounded distances as the score display, including ties.
+function resultComment(rows, duel) {
+  const first = rows[0].runner.score;
+  const best = rows[1].runner.score;
+  const gain = scoreDelta(first, best);
+  if (duel) {
+    if (!gain) return '平局。大自然决定，谁也不得罪。';
+    return gain > 0 ? '改对了！达尔文默默掏出了笔记本。' : '原版赢了。看来它有自己的想法。';
+  }
+  if (Number(best.toFixed(2)) < 0) return '跑是跑了，方向有点叛逆。';
+  if (Number(best.toFixed(2)) === 0) return '它选择原地进化。要不再接条腿？';
+  if (!gain) return '第一代守住了祖传步法。';
+  if (Number(first.toFixed(2)) <= 0) return '它终于搞清楚哪边是前了！';
+  return '达尔文陷入了沉思。';
+}
+function showFilm(r) {
+  const film = r.film,
+    done = film.time >= SECONDS;
+  c.fillStyle = '#fffdf5';
+  c.fillRect(0, 0, W, H);
+  const duel = !!r.opponent && !film.record;
+  $('round').textContent = film.record ? '首次破纪录！' : duel ? '新旧物种对决' : '物种成绩单';
+  $('pos').textContent = done
+    ? film.record
+      ? '第 ' + r.gen + ' 代'
+      : r.scores.length + ' 代 · 完成'
+    : film.record
+      ? '0.5× 慢镜头'
+      : '同步回放';
+  $('elapsed').style.width = 100 * Math.min(film.time / SECONDS, 1) + '%';
+  raceRows(c, film.rows, H * 0.146, H * 0.735, W, Math.min(film.time, SECONDS));
+  label(
+    c,
+    done ? verdict(film.rows, duel) : duel ? '相同种子 · 相同代数' : '看好这几条腿，别眨眼。',
+    W / 2,
+    H * 0.81,
+    Math.min(23, W * 0.053),
+    blue,
+    'center',
+  );
+}
+function cardImage(r) {
+  const el = document.createElement('canvas');
+  el.width = 1080;
+  el.height = 1320;
+  const g = el.getContext('2d');
+  g.scale(2, 2);
+  g.lineJoin = g.lineCap = 'round';
+  g.fillStyle = '#f6f4eb';
+  g.fillRect(0, 0, 540, 660);
+  for (let y = 10; y < 660; y += 20) for (let x = 10; x < 540; x += 20) oval(g, x, y, 1, 1, '#dbd9ce');
+  const rows = resultRows(r);
+  label(g, '达尔文别看', 22, 48, 24);
+  label(g, r.scores.length + ' 代  /  每代 24 只', 518, 47, 16, ink, 'right');
+  const debut = !r.opponent && r.scores.length === 1;
+  const title = debut ? '首跑 ' + r.scores[0].toFixed(2) + ' 米' : verdict(rows, !!r.opponent);
+  label(g, title, 22, 105, 34, blue);
+  raceRows(g, debut ? rows.slice(0, 1) : rows, 135, 536, 540, SECONDS);
+  tile(g, 19, 550, 502, 88, sun);
+  const comment = debut ? '第一代亮相。达尔文，先别翻书。' : resultComment(rows, !!r.opponent);
+  label(g, comment, 270, 585, 20, ink, 'center');
+  label(g, '只许加一笔，敢让它再跑一趟吗？  ·  种子 ' + r.seed, 270, 615, 15, ink, 'center');
+  return el.toDataURL('image/png');
+}
+function shareDialog(type) {
+  const card = type === 'card',
+    input = type === 'input',
+    offline = location.protocol === 'file:';
+  $('shareTitle').textContent = card ? '物种成绩单' : input ? '接下好友的挑战' : '只许加一笔';
+  $('preview').hidden = $('download').hidden = !card;
+  $('code').hidden = $('shareAction').hidden = card;
+  $('code').readOnly = !input;
+  if (card) {
+    $('preview').src = $('download').href = cardImage(run);
+    $('shareHint').textContent = challenge
+      ? '把成绩图发回去，让好友看看这一笔的威力。'
+      : '下载或长按保存。发给朋友就好，千万别给达尔文看。';
+  } else if (input) {
+    $('shareHint').textContent = '粘贴好友发来的挑战码或完整链接。';
+    $('code').value = '';
+    $('shareAction').textContent = '打开画稿';
+  } else {
+    let code;
+    try {
+      code = encodeMatch(snapshot(run));
+    } catch {
+      return notice('画稿太复杂，先保存成绩图吧');
+    }
+    $('code').value = (offline ? '' : location.href.split('#')[0]) + code;
+    $('shareAction').textContent = offline ? '复制挑战码' : '复制挑战链接';
+    $('shareHint').textContent =
+      '我造了个物种，练了 ' +
+      run.scores.length +
+      ' 代。只许加一笔，你能让它跑得更远吗？' +
+      (offline
+        ? '离线试玩，请把同一份游戏文件和挑战码发给好友，打开后点「输入挑战码」。'
+        : '复制链接发给好友，等对方晒成绩。') +
+      (code.length > 1900 ? ' 内容较长，请确认发送完整。' : '');
+  }
+  $('shareAction').onclick = async () => {
+    const text = $('code').value.trim();
+    if (input) {
+      const hash = text.slice(text.indexOf('#'));
+      try {
+        decodeMatch(hash);
+      } catch {
+        $('shareHint').textContent = '挑战码无效，请确认复制完整。';
+        return;
+      }
+      $('shareBox').close();
+      if (location.hash === hash) loadBoard();
+      else location.hash = hash;
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      $('shareAction').textContent = '已复制 ✓';
+    } catch {
+      $('code').select();
+      $('shareHint').textContent = '浏览器未允许自动复制，请手动复制选中的内容。';
+    }
+  };
+  $('shareBox').showModal();
+}
+$('card').onclick = () => shareDialog('card');
+$('invite').onclick = () => shareDialog('invite');
+$('importRace').onclick = () => shareDialog('input');
+$('closeShare').onclick = () => $('shareBox').close();
+
+function chart() {
+  const el = $('chart'),
+    g = fit(el),
+    w = el.clientWidth,
+    h = el.clientHeight;
+  if (!w) return;
+  const data = run.scores;
+  if (!data.length) {
+    g.clearRect(0, 0, w, h);
+    return;
+  }
+  const hi = Math.max(0.1, ...data),
+    lo = Math.min(0, ...data);
+  g.clearRect(0, 0, w, h);
+  g.setLineDash([3, 5]);
+  for (let i = 0; i < 3; i++)
+    path(g, [point(7, 11 + (i * (h - 33)) / 2), point(w - 7, 11 + (i * (h - 33)) / 2)], '#d4d3ca', 1);
+  g.setLineDash([]);
+  let ps = data.map((v, i) =>
+    point(7 + (i * (w - 14)) / Math.max(data.length - 1, 1), 11 + ((hi - v) / (hi - lo)) * (h - 33)),
+  );
+  path(g, [...ps, point(ps.at(-1).x, h - 22), point(7, h - 22)], 'transparent', 1, '#3859ef1c');
+  path(g, ps, blue, 2.7);
+  oval(g, ps.at(-1).x, ps.at(-1).y, 4, 4, blue);
+  g.font = '11px sans-serif';
+  g.fillStyle = '#676968';
+  g.fillText('第 1 代', 3, h - 4);
+  if (data.length > 1) {
+    g.textAlign = 'right';
+    g.fillText('第 ' + data.length + ' 代', w - 3, h - 4);
+    g.textAlign = 'left';
+  }
+}
+const pad = (i) => String(i).padStart(2, '0');
+const mix = (a, b, f) => a + (b - a) * f;
+function smooth(x) {
+  let f = clamp(x, 0, 1);
+  return f * f * (3 - 2 * f);
+}
+function raceLayout(n) {
+  const narrow = W < 590;
+  const cols = n === 24 ? (narrow ? 2 : 3) : n === 5 ? 1 : 2;
+  const top = Math.round(H * 0.19),
+    bottom = Math.round(H * 0.835),
+    left = W * 0.024;
+  const rows = n / cols,
+    gap = narrow ? 7 : 14;
+  const w = (W - 2 * left - gap * (cols - 1)) / cols,
+    h = (bottom - top) / rows;
+  const tag = Math.min(h * 0.61, narrow ? 22 : 29);
+  return { n, cols, rows, top, bottom, h, w, tag, gap, left };
+}
+function lane(L, j) {
+  const col = Math.floor(j / L.rows),
+    row = j % L.rows;
+  const x = L.left + col * (L.w + L.gap),
+    y = L.top + row * L.h;
+  return { x, y, floor: y + L.h * 0.87, flag: x + L.tag + 7 + (L.w - L.tag - 14) * 0.22 };
+}
+function track(L, opacity) {
+  if (!opacity) return;
+  c.save();
+  c.globalAlpha = opacity;
+  for (let i = 0; i < L.cols; i++) {
+    const { x, y, flag } = lane(L, i * L.rows);
+    c.save();
+    c.beginPath();
+    c.roundRect(x, y, L.w, L.bottom - y, 10);
+    c.clip();
+    for (let j = 0; j < L.rows; j++) {
+      const yy = y + L.h * j;
+      c.fillStyle = j % 2 ? '#e3f2dc' : '#eef8e9';
+      c.fillRect(x, yy, L.w, L.h + 1);
+      c.fillStyle = '#9dcba233';
+      c.fillRect(x, yy + L.h * 0.87, L.w, L.h * 0.13);
+      c.fillStyle = '#ffffff';
+      c.fillRect(x, yy + L.h - 1.5, L.w, 1.5);
+    }
+    c.setLineDash([5, 6]);
+    path(c, [point(flag, y), point(flag, L.bottom)], '#83ac92', 1.5);
+    c.setLineDash([]);
+    for (let j = 0; j < L.rows; j++) {
+      const yy = y + L.h * (j + 0.47);
+      const a = x + L.w - 13;
+      path(c, [point(a - 3, yy - 4), point(a + 1, yy), point(a - 3, yy + 4)], '#a1c5a8', 1.8);
+    }
+    c.restore();
+    c.beginPath();
+    c.roundRect(x, y, L.w, L.bottom - y, 10);
+    c.lineWidth = 1.3;
+    c.strokeStyle = '#71947b';
+    c.stroke();
+  }
+  c.restore();
+}
+function pack(batch, p) {
+  const a = batch.stages[p.stage],
+    next = batch.stages[p.stage + 1] || a;
+  const switching = p.cut > 0,
+    slide = smooth((p.cut - 0.4) / 0.59),
+    out = smooth(p.cut / 0.48);
+  const old = raceLayout(a.length),
+    to = raceLayout(next.length),
+    ended = p.t >= SECONDS;
+  const order = a
+    .map((b) => ({ b, f: sample(b.frames, p.t) }))
+    .sort((u, v) => v.f[0] - u.f[0] || u.b.id - v.b.id);
+  const leader = order[0],
+    field = switching ? next : a;
+  const bg = c.createLinearGradient(0, 0, 0, H * 0.22);
+  bg.addColorStop(0, '#d6edff');
+  bg.addColorStop(1, '#fcfcf5');
+  c.fillStyle = '#fffdf5';
+  c.fillRect(0, 0, W, H);
+  c.fillStyle = bg;
+  c.fillRect(0, 0, W, H * 0.24);
+  for (let j = 0; j < 7; j++)
+    oval(c, (W * j) / 6, H * 0.224, W * 0.16, H * (0.049 + (j % 2) * 0.019), j % 2 ? '#c3e4b9' : '#afd9aa');
+  if (W < 590) mobileField(order, next, p, ended);
+  else fullField({ a, next, switching, slide, out, old, to, order, p });
+
+  if (ended) {
+    for (let j = 0; j < 28; j++) {
+      let t = (run.t - FINISH) / 1.45;
+      c.save();
+      c.translate((j * 113.8) % W, old.top + (old.bottom - old.top) * ((j * 0.36 + t * 0.59) % 1));
+      c.rotate(j + t * 7);
+      c.fillStyle = [blue, '#f78c5f', sun, '#48aa85'][j % 4];
+      c.fillRect(-2, -4, 4, 8);
+      c.restore();
+    }
+  }
+  const num = pad(leader.b.id);
+  $('stages').setAttribute('data-current', p.stage);
+  $('pos').textContent = ended
+    ? '5 只晋级'
+    : switching
+      ? a.length + ' → ' + next.length + ' 只'
+      : field.length + ' 只在跑';
+  $('live').textContent = ended
+    ? '冠军 ' + num + ' 号 · ' + leader.f[0].toFixed(2) + ' m'
+    : switching
+      ? '自然选择劝退了 ' + (a.length - next.length) + ' 只'
+      : p.t < 0.16
+        ? '开跑！'
+        : num + ' 号领先 · ' + leader.f[0].toFixed(2) + ' m';
+  $('live').style.background = switching ? '#ffb49d' : sun;
+}
+function fullField({ a, next, switching, slide, out, old, to, order, p }) {
+  const hi = Math.max(0, order[0].f[0]),
+    lo = Math.min(0, order.at(-1).f[0]);
+  const gap = mix(old.h, to.h, slide),
+    width = mix(old.w, to.w, slide),
+    tag = mix(old.tag, to.tag, slide);
+  track(old, 1 - slide);
+  if (slide) track(to, slide);
+  // Each heat uses the same horizontal scale. The track zooms out when needed.
+  const usable = width - tag - 14;
+  const z = Math.min(gap * 0.305, usable * 0.122);
+  const travel = Math.min(usable * 0.21, (usable * 0.74 - z * 1.5) / Math.max(hi, 0.2));
+  const reverse = Math.min(travel, (usable * 0.22 - z * 1.28) / Math.max(-lo, 0.2));
+  for (let k = order.length - 1; k >= 0; k--) {
+    const { b, f } = order[k],
+      j = a.indexOf(b),
+      dest = next.indexOf(b),
+      lost = switching && dest < 0;
+    if (lost && out >= 1) continue;
+    const pre = lane(old, j),
+      post = lane(to, Math.max(0, dest)),
+      r = lost ? 0 : slide;
+    const x = mix(pre.x, post.x, r),
+      y = mix(pre.y, post.y, r);
+    const floor = mix(pre.floor, post.floor, r),
+      flag = mix(pre.flag, post.flag, r);
+    const cx = flag + f[0] * (f[0] < 0 ? reverse : travel),
+      cy = y + gap * 0.48,
+      leading = k === 0 && p.t > 0.16;
+    const tint = lost ? '#cf4839' : leading ? '#ffdb50' : switching ? '#3355db' : '#fffefa';
+    c.save();
+    if (lost) c.globalAlpha = 1 - out;
+    if (leading) {
+      c.fillStyle = '#ffdd4e54';
+      c.beginPath();
+      c.roundRect(x + 2, y + 1, width - 4, gap - 3, 7);
+      c.fill();
+    }
+    c.fillStyle = tint;
+    c.strokeStyle = leading ? ink : '#a0b6a1';
+    c.lineWidth = leading ? 1.6 : 1;
+    c.beginPath();
+    c.roundRect(x + 4, cy - tag * 0.41, tag, tag * 0.82, tag * 0.25);
+    c.fill();
+    c.stroke();
+    c.font = 'bold ' + Math.max(9, Math.min(14, tag * 0.51)) + 'px ui-monospace,monospace';
+    c.textAlign = 'center';
+    c.fillStyle = switching && !leading ? 'white' : ink;
+    c.fillText(pad(b.id), x + 4 + tag / 2, cy + Math.min(5, tag * 0.19));
+    if (Math.abs(cx - flag) > 3) {
+      path(
+        c,
+        [point(flag, floor), point(cx, floor)],
+        lost ? '#dc6954' : leading ? '#e8aa22' : '#6db497',
+        Math.max(2, gap * 0.065),
+      );
+    }
+    c.save();
+    c.translate(cx, floor);
+    c.scale(z, z);
+    c.translate(-f[0], 0);
+    renderMonster(c, run.player.drawing, false, run.rig, f, true);
+    c.restore();
+    if (lost) {
+      const d = gap * 0.22;
+      c.globalAlpha = 1 - out * 0.65;
+      oval(c, cx, cy, d, d, '#e96353');
+      for (let sign of [-1, 1])
+        path(
+          c,
+          [point(cx - d * 0.42, cy - sign * d * 0.42), point(cx + d * 0.42, cy + sign * d * 0.42)],
+          'white',
+          2,
+        );
+    } else if (leading) {
+      const sy = floor + z * (f[2] - 1.05);
+      c.save();
+      c.translate(cx, Math.max(y + 5, sy));
+      c.scale(Math.min(1.2, gap / 57), Math.min(1.2, gap / 57));
+      path(
+        c,
+        [
+          point(-8, 2),
+          point(-10, -8),
+          point(-4, -4),
+          point(0, -10),
+          point(5, -4),
+          point(10, -8),
+          point(8, 2),
+        ],
+        ink,
+        1.5,
+        sun,
+      );
+      c.restore();
+    }
+    if (a.length === 5) {
+      c.font = 'bold ' + (W < 480 ? 12 : 15) + 'px ui-monospace,monospace';
+      c.textAlign = 'right';
+      c.fillStyle = ink;
+      const txt = f[0].toFixed(2) + ' m';
+      if (cx + z * 1.65 < x + width - 88) c.fillText(txt, x + width - 26, cy + 5);
+      else c.fillText(txt, cx - z * 1.7, cy + 5);
+    }
+    c.restore();
+  }
+}
+function arena() {
+  const r = run;
+  if (!r || !r.batch) return;
+  if (r.film && !r.review) return showFilm(r);
+  const batch = r.review ? r.initial : r.batch,
+    ph = phase(r.t);
+  if (!r.solo) pack(batch, ph);
+  else solo(batch, ph.t);
+  $('elapsed').style.width = Math.min(100, (ph.t / SECONDS) * 100) + '%';
+}
+
+function solo(batch, time) {
+  const r = run;
+  if (!r || !r.win) return;
+  const f = sample(batch.win.frames, time),
+    x = f[0];
+  const ghost = sample(r.first.frames, time);
+  const compare = r.ghost && !r.review && r.gen > 1;
+  const scale = Math.min(H * 0.168, W / (compare ? Math.max(6.06, Math.abs(ghost[0] - x) + 3.4) : 6.06)),
+    floor = H * 0.731;
+  const origin = compare ? W * 0.5 - (x + ghost[0]) * scale * 0.5 : W * 0.38 - x * scale;
+  c.fillStyle = '#e9f5ff';
+  c.fillRect(0, 0, W, H);
+  // Distant scenery scrolls more slowly than the track.
+  for (let i = -1; i < 5; i++) {
+    let cx = (i + 0.33) * 321 - ((x * scale * 0.12) % 321),
+      cy = H * (0.24 + 0.042 * (i % 3));
+    for (let [a, b, rr] of [
+      [0, 0, 18],
+      [22, -7, 24],
+      [47, 1, 17],
+    ])
+      oval(c, cx + a, cy + b, rr, rr, '#ffffffdf');
+  }
+  for (let j = 0; j < 2; j++) {
+    const span = 230 + j * 58;
+    for (let i = -2; i < W / span + 2; i++) {
+      const cx = (i + 0.35) * span - ((x * scale * (j ? 0.32 : 0.19)) % span) + j * 130;
+      oval(c, cx, floor + 15, span * 0.84, H * (j ? 0.147 : 0.207), j ? '#b5dea0' : '#d2e9bc');
+    }
+  }
+  c.fillStyle = '#fff9e7';
+  c.fillRect(0, floor, W, H - floor);
+  c.fillStyle = '#f0e9d4';
+  c.fillRect(0, floor, W, 8);
+  path(c, [point(0, floor), point(W, floor)], ink, 2.5);
+  const start = Math.floor(-origin / scale) - 1,
+    end = Math.ceil((W - origin) / scale) + 1;
+  for (let i = start; i <= end; i++) {
+    if (scale < 37 && i % 2) continue;
+    const xx = origin + i * scale;
+    if (i % 3 === 2) {
+      let u = xx + scale * 0.35;
+      path(c, [point(u - 6, floor - 6), point(u, floor), point(u + 4, floor - 10)], '#537c48', 2);
+    }
+    if (i % 5 === 0) {
+      path(c, [point(xx, floor), point(xx, floor - 54)], ink, 2);
+      path(
+        c,
+        [point(xx, floor - 55), point(xx + 30, floor - 46), point(xx, floor - 37)],
+        ink,
+        1.8,
+        i ? sun : '#ff8a6d',
+      );
+    }
+    for (let j = 0; j < 5; j++)
+      path(
+        c,
+        [point(xx + (j * scale) / 5, floor + 1), point(xx + (j * scale) / 5, floor + (j ? 6 : 13))],
+        j ? '#bbb5a1' : ink,
+        j ? 1 : 2,
+      );
+    c.font = 'bold 12px ui-monospace,monospace';
+    c.fillStyle = '#51514a';
+    c.textAlign = 'center';
+    c.fillText(i + 'm', xx, floor + 28);
+  }
+  c.textAlign = 'left';
+  function paint(fade, v) {
+    c.save();
+    c.globalAlpha = fade;
+    c.translate(origin, floor);
+    c.scale(scale, scale);
+    renderMonster(c, r.player.drawing, false, r.rig, v);
+    c.restore();
+  }
+  if (compare) {
+    paint(0.33, ghost);
+    const gx = origin + ghost[0] * scale;
+    c.font = 'bold 12px sans-serif';
+    c.fillStyle = '#53638b';
+    c.textAlign = 'center';
+    c.fillText(
+      (gx < 30 ? '← ' : '') + '第 1 代' + (gx > W - 30 ? ' →' : ''),
+      clamp(gx, 32, W - 32),
+      floor - Math.min(H * 0.46, scale * 2.7),
+    );
+    c.textAlign = 'left';
+  }
+  paint(1, f);
+  $('pos').textContent = (Math.abs(x) < 0.005 ? 0 : x).toFixed(2) + ' m';
+  $('elapsed').style.width = Math.min(1, r.t / SECONDS) * 100 + '%';
+}
+function updateStats() {
+  const r = run,
+    { gen, review, goal, done, solo, scores } = r;
+  $('round').textContent = '第 ' + (review ? 1 : gen) + ' 代' + (review ? ' · 回放' : done ? ' · 完成' : '');
+  $('count').textContent = '第 ' + gen + ' / ' + goal + ' 代';
+  const best = scores.length ? Math.max(...scores) : null;
+  $('high').innerHTML = best === null ? '—' : best.toFixed(2) + ' <small>米</small>';
+  $('diff').textContent =
+    best === null ? '第一代还在找方向…' : '比第一代多走 ' + scoreDelta(scores[0], best).toFixed(2) + ' 米';
+  $('info').textContent =
+    '同一副身板，24 种走法。每轮按距离留下 16、10、5 只。前两名原样进入下一代，前五名的绝活有机会传给下一代。';
+  $('footnote').textContent = solo
+    ? '冠军特写 · 姿势不打分，重心往右挪多远才算数。'
+    : '黄底领跑，红叉淘汰。记住你看好的号码，看看它能撑几轮。';
+  const film = review ? null : r.film;
+  $('playback').hidden = !film;
+  document.querySelector('.controls').hidden = !!film;
+  $('resume').hidden = !film || (done && !film.record);
+  $('resume').textContent = done ? '查看结果 →' : '继续进化 →';
+  $('again').textContent = film?.record ? '重放慢镜头' : '重播对决';
+  $('more').hidden = !done || !!r.opponent || review || goal + 20 > MAX_GOAL || !!film?.record;
+  $('exports').hidden = !scores.length || (!!r.opponent && !done);
+  $('invite').hidden = !!challenge;
+  $('replay').hidden = !!film?.record;
+  if (r.opponent) {
+    $('info').textContent =
+      '两版用相同种子各跑 ' +
+      goal +
+      ' 代，比各自最远距离。' +
+      (challenge ? '保存成绩图后，发回给好友。' : '');
+    if (done) $('diff').textContent = verdict(resultRows(r), true);
+  } else if (W < 590) $('info').textContent = '每代 24 只，依次留下 16、10、5 只。画面聚焦领跑和晋级线。';
+  if (film) $('footnote').textContent = film.record ? '达尔文要求再看一遍。慢放后自动继续。' : resultComment(film.rows, !!r.opponent);
+  else if (!solo && W < 590) $('footnote').textContent = '黄底是领跑者，红底是晋级线外的选手。';
+  $('replay').textContent = review ? '回到最新一代' : '回看第一代';
+  $('view').textContent = solo ? '看全场' : '看冠军';
+  $('stages').hidden = $('live').hidden = solo || !!film;
+  $('ghost').hidden = !solo;
+  $('ghost').disabled = review;
+  $('replay').disabled = gen === 1;
+  chart();
+}
+function nextGen() {
+  const r = run;
+  r.gen++;
+  r.batch = heat(r.player, r.seed, r.gen);
+  if (r.opponent) r.otherWin = heat(r.opponent, r.seed, r.gen)?.win;
+  if (!r.batch || (r.opponent && !r.otherWin)) {
+    leave();
+    notice('它快散架了，试试把肢体画短点');
+    return;
+  }
+  r.win = r.batch.win;
+  if (!r.first) {
+    r.initial = r.batch;
+    r.first = r.win;
+  }
+  r.t = 0;
+  updateStats();
+}
+function startFilm(record) {
+  run.film = { record, rows: resultRows(run, record), time: record ? SECONDS - 2 : 0 };
+  updateStats();
+  arena();
+}
+function resumeRace() {
+  if (run.done) startFilm(false);
+  else {
+    run.film = null;
+    nextGen();
+    arena();
+  }
+}
+$('resume').onclick = resumeRace;
+$('again').onclick = () => {
+  run.film.time = run.film.record ? SECONDS - 2 : 0;
+};
+function conclude(r) {
+  const record = finishHeat(r.player, r.win, r.gen);
+  if (r.player.best === r.win) r.bestGen = r.gen;
+  if (r.opponent) finishHeat(r.opponent, r.otherWin, r.gen);
+  r.scores.push(r.win.score);
+  r.done = r.gen === r.goal;
+  if (r.done) saveMatch(r);
+  if (record || r.done) startFilm(record);
+  else updateStats();
+}
+function tick(now) {
+  const r = run;
+  if (!r) return;
+  const dt = clamp((now - r.last) / 1000, 0, 0.08);
+  r.last = now;
+  if (!r.paused && !$('guide').open && !$('shareBox').open && !document.hidden) {
+    if (r.film && !r.review) {
+      const film = r.film;
+      if (film.time < SECONDS || film.record) {
+        film.time += dt * (film.record && film.time < SECONDS ? 0.5 : 1);
+        if (film.record && film.time >= SECONDS + 2) resumeRace();
+        else arena();
+      }
+      if (run) r.raf = requestAnimationFrame(tick);
+      return;
+    }
+    const before = r.t;
+    r.t += dt * r.speed;
+    // Close-ups run continuously through the breaks in the group view.
+    if (r.solo)
+      for (let i = 0; i < CUTS.length; i++) {
+        const at = CUTS[i].at + i * BREAK;
+        if (r.t >= at && r.t < at + BREAK) r.t += at + BREAK - Math.max(at, before);
+      }
+    if (!r.review && r.t >= FINISH && r.scores.length < r.gen) {
+      conclude(r);
+    }
+    if ((!r.film || r.review) && r.t >= ROUND_TIME) {
+      if (r.review || r.done) r.t = 0;
+      else nextGen();
+    }
+    arena();
+  }
+  if (run) r.raf = requestAnimationFrame(tick);
+}
+function mode(racing) {
+  $('importRace').hidden = racing;
+  $('board').classList.toggle('race', racing);
+  $('drawButtons').hidden = $('editPanel').hidden = racing;
+  $('runButtons').hidden = $('evoPanel').hidden = !racing;
+  all('nav span').forEach((b, i) => b.classList.toggle('on', i === Number(racing)));
+  window.scrollTo(0, 0);
+  $('toast').hidden = true;
+}
+function pause(state) {
+  run.paused = state;
+  $('pause').innerHTML = state
+    ? '<svg viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor"/></svg>继续'
+    : '<svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></svg>暂停';
+}
+function startRace(base) {
+  if (!model.legs.length || run || stroke || (challenge && !oneStroke(challenge.model, model))) return;
+  const player = entrant(raceDrawing(model));
+  run = {
+    player,
+    rig: player.rig,
+    seed: base?.seed ?? Math.floor(Math.random() * 4294967296),
+    opponent: base ? entrant(base.model) : null,
+    gen: 0,
+    t: 0,
+    goal: base?.goal ?? 30,
+    scores: [],
+    speed: base ? 4 : 1,
+    solo: false,
+    ghost: false,
+    done: false,
+    review: false,
+    last: performance.now(),
+  };
+  mode(true);
+  pause(false);
+  $('speed').textContent = run.speed + '×';
+  $('ghost').classList.remove('active');
+  $('ghost').setAttribute('aria-pressed', false);
+  nextGen();
+  if (run) {
+    resize();
+    run.raf = requestAnimationFrame(tick);
+  }
+}
+$('go').onclick = () => startRace(challenge);
+$('duel').onclick = () => startRace(saved);
+$('view').onclick = () => {
+  run.solo = !run.solo;
+  updateStats();
+  arena();
+};
+$('ghost').onclick = () => {
+  run.ghost = !run.ghost;
+  $('ghost').classList.toggle('active', run.ghost);
+  $('ghost').setAttribute('aria-pressed', run.ghost);
+  arena();
+  if (run.gen === 1 && run.ghost) notice('从第 2 代开始，半透明影子是第一代');
+};
+$('speed').onclick = () => {
+  run.speed = run.speed === 4 ? 1 : run.speed * 2;
+  $('speed').textContent = run.speed + '×';
+};
+$('pause').onclick = () => pause(!run.paused);
+$('replay').onclick = () => {
+  run.review = !run.review;
+  if (run.review) {
+    run.resume = run.t;
+    run.t = 0;
+  } else run.t = run.resume;
+  pause(false);
+  updateStats();
+  arena();
+};
+$('more').onclick = () => {
+  run.film = null;
+  run.goal += 20;
+  run.done = false;
+  run.review = false;
+  pause(false);
+  nextGen();
+  arena();
+};
+function leave() {
+  cancelAnimationFrame(run.raf);
+  const previous = run;
+  run = null;
+  mode(false);
+  hover = null;
+  saveMatch(previous);
+  resize();
+  sync();
+}
+$('back').onclick = leave;
+new ResizeObserver(resize).observe($('board'));
+loadBoard();
+window.addEventListener('pagehide', () => {
+  if (run) saveMatch(run);
+});
+window.addEventListener('hashchange', () => {
+  $('shareBox').close();
+  if (run) leave();
+  loadBoard();
+});
+  </script>
+</html>
